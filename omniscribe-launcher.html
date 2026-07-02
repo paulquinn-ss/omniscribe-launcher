@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opening OmniScribe...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9eef5 25%, #f0e6ff 50%, #e9eef5 75%, #f8f9fa 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 60px 40px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(99, 102, 241, 0.2);
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        h1 {
+            font-size: 28px;
+            color: #1a202c;
+            margin-bottom: 12px;
+        }
+        
+        p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .data-summary {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(99, 102, 241, 0.05);
+            border-radius: 12px;
+            text-align: left;
+            font-size: 12px;
+        }
+        
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+        }
+        
+        .data-item:last-child {
+            border-bottom: none;
+        }
+        
+        .label {
+            color: #a0aec0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .value {
+            color: #2d3748;
+            word-break: break-all;
+            max-width: 200px;
+        }
+        
+        .error {
+            display: none;
+            margin-top: 24px;
+            padding: 16px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            color: #dc2626;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="spinner"></div>
+        <h1>Opening OmniScribe...</h1>
+        <p>Preparing your data and launching the app</p>
+        
+        <div class="data-summary" id="dataSummary" style="display: none;">
+            <div class="data-item">
+                <span class="label">Contact</span>
+                <span class="value" id="dataContact">-</span>
+            </div>
+            <div class="data-item">
+                <span class="label">Company</span>
+                <span class="value" id="dataCompany">-</span>
+            </div>
+            <div class="data-item">
+                <span class="label">Date</span>
+                <span class="value" id="dataDate">-</span>
+            </div>
+            <div class="data-item">
+                <span class="label">Opportunity</span>
+                <span class="value" id="dataOpp">-</span>
+            </div>
+        </div>
+        
+        <div class="error" id="errorMsg"></div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const params = new URLSearchParams(window.location.search);
+        const contactName = params.get('contactName');
+        const companyName = params.get('companyName');
+        const meetingDate = params.get('meetingDate');
+        const oppLink = params.get('oppLink');
+        
+        // Check if we have data
+        if (contactName || companyName || meetingDate || oppLink) {
+            // Build hash parameters for OmniScribe
+            const hashParams = new URLSearchParams();
+            hashParams.set('contactName', contactName || '');
+            hashParams.set('companyName', companyName || '');
+            hashParams.set('meetingDate', meetingDate || '');
+            hashParams.set('oppLink', oppLink || '');
+            
+            const omniscribeUrl = `https://claude.ai/artifacts/latest/78f1b8dd-5e5b-4060-87d4-5b9ab6e489e6#${hashParams.toString()}`;
+            
+            // Show data summary
+            document.getElementById('dataSummary').style.display = 'block';
+            document.getElementById('dataContact').textContent = contactName || '-';
+            document.getElementById('dataCompany').textContent = companyName || '-';
+            document.getElementById('dataDate').textContent = meetingDate || '-';
+            document.getElementById('dataOpp').textContent = (oppLink || '-').substring(0, 40) + (oppLink && oppLink.length > 40 ? '...' : '');
+            
+            // Redirect to OmniScribe after 1 second
+            setTimeout(() => {
+                window.location.href = omniscribeUrl;
+            }, 1000);
+        } else {
+            // No data provided
+            document.querySelector('.spinner').style.display = 'none';
+            document.querySelector('h1').textContent = 'No data provided';
+            document.querySelector('p').textContent = 'This page needs to be opened from Smartsheet with data parameters.';
+            
+            const errorMsg = document.getElementById('errorMsg');
+            errorMsg.style.display = 'block';
+            errorMsg.textContent = 'Missing URL parameters: contactName, companyName, meetingDate, and/or oppLink';
+        }
+    </script>
+</body>
+</html>
